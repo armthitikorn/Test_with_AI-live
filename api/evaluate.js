@@ -26,8 +26,8 @@ export default async function handler(req, res) {
   // ลองโมเดลหลักก่อน ถ้าคนใช้เยอะ (503/429) จะลองซ้ำ แล้วสลับไปโมเดลสำรอง
   const models = [
     process.env.EVAL_MODEL || "gemini-3.6-flash",
-    process.env.EVAL_MODEL_FALLBACK || "gemini-2.5-flash",
-    "gemini-2.5-flash-lite",
+    process.env.EVAL_MODEL_FALLBACK || "gemini-3.5-flash",
+    "gemini-3.5-flash-lite",
   ];
 
   let last = { status: 500, data: { error: { message: "Evaluate failed" } } };
