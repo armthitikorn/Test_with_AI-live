@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Telesales Live Simulator + ลงทะเบียน</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1f5f9;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--pri:#6366f1;--amb:#f59e0b}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Sarabun',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
+button{font-family:inherit}button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #a5b4fc;outline-offset:2px}
+.top{position:sticky;top:0;z-index:20;background:rgba(15,23,42,.94);backdrop-filter:blur(12px);color:#fff;padding:10px 12px 8px;box-shadow:0 8px 24px rgba(15,23,42,.28)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:760px;margin:auto}
+.who{display:flex;align-items:center;gap:10px;min-width:0}
+.av{position:relative;width:48px;height:48px;flex:none}
+.avatar-img{width:48px;height:48px;border-radius:50%;background:#1e293b;overflow:hidden;border:2px solid #334155}.avatar-img img,.pe-img{width:100%;height:100%;object-fit:cover;display:block}.pe-img{width:56px;height:56px;border-radius:50%;flex:none;border:2px solid #e2e8f0}
+.avatar-ring{position:absolute;inset:-4px;border-radius:50%;border:3px solid #818cf8;opacity:0;transition:.3s}
+.avatar-ring.speaking{opacity:1;animation:pulse 1.4s infinite ease-in-out}
+@keyframes pulse{0%,100%{transform:scale(.96);box-shadow:0 0 0 0 rgba(129,140,248,.55)}60%{transform:scale(1.04);box-shadow:0 0 0 10px rgba(129,140,248,0)}}
+.wt{min-width:0}
+.customer-name{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{display:flex;gap:6px;align-items:center;font-size:11px;color:#94a3b8;flex-wrap:wrap}
+.lvl{background:#334155;color:#e2e8f0;border-radius:99px;padding:1px 8px;font-size:11px;font-weight:700}
+.customer-tag{display:none}@media(min-width:560px){.customer-tag{display:inline}}
+.timer{display:none;color:#a5b4fc}
+.acts{display:flex;gap:6px;align-items:center;flex:none}
+.pill{border:0;border-radius:99px;padding:9px 14px;font-weight:600;font-size:14px;cursor:pointer;color:#fff}
+.go{background:linear-gradient(135deg,#10b981,#059669)}.end{background:linear-gradient(135deg,#f43f5e,#e11d48)}.ghost{background:#1e293b;border:1px solid #334155}
+.icon{display:none;width:38px;height:38px;border-radius:50%;border:0;background:#1e293b;color:#fff;font-size:17px;cursor:pointer}.icon.on{background:var(--amb)}
+.status-box{max-width:760px;margin:8px auto 0;font-size:12px;padding:6px 10px;border-radius:10px;background:#1e293b;color:#cbd5e1}
+.status-box.active{background:rgba(16,185,129,.2);color:#6ee7b7}.status-box.error{background:rgba(244,63,94,.22);color:#fda4af}.status-box.evaluating{background:rgba(245,158,11,.22);color:#fcd34d}
+.page{max-width:760px;margin:0 auto;padding:14px 12px 40px;display:grid;gap:14px}
+.card{background:#fff;border-radius:20px;padding:18px;box-shadow:0 1px 2px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.06)}
+.reg-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.reg-h h3{margin:0;font-size:18px}.reg-h span{font-size:11px;color:#4338ca;background:#eef2ff;padding:3px 10px;border-radius:99px;font-weight:600}
+.rail{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px;scrollbar-width:none}
+.chip{flex:none;font-size:12px;padding:5px 12px;border-radius:99px;background:#f1f5f9;color:var(--mut);white-space:nowrap;font-weight:600}
+.chip.done{background:#d1fae5;color:#047857}.chip.now{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff}
+.hint{background:#fffbeb;border-left:4px solid var(--amb);padding:8px 12px;font-size:13px;border-radius:8px;margin:6px 0 10px}
+.empty{padding:26px 10px;text-align:center;color:var(--mut);font-size:14px}
+#regBody label{display:block;font-size:13px;margin:10px 0 3px;color:var(--mut);font-weight:600}
+#regBody input,#regBody select{width:100%;font:inherit;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:#f8fafc}
+#regBody input:focus,#regBody select:focus{border-color:var(--pri);background:#fff}
+ul.ck{list-style:none;padding:0;margin:14px 0 0}
+ul.ck li{padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;margin-bottom:6px;font-size:13px;cursor:pointer}
+ul.ck li.ok{background:#ecfdf5;border-color:#34d399}
+ul.ck li::before{content:"○ "}ul.ck li.ok::before{content:"● ";color:#10b981}
+.legal{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13px;max-height:170px;overflow:auto}
+.btn{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border:0;padding:13px 20px;border-radius:14px;font-size:15px;font-weight:700;cursor:pointer;width:100%}
+.nxt{margin-top:12px}
+#regBody table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:10px}#regBody td,#regBody th{border-bottom:1px solid var(--line);padding:6px;text-align:left}
+.good{color:#059669;font-weight:700}.bad{color:#dc2626;font-weight:700}
+.note{font-size:12px;color:var(--mut);margin-top:8px}
+.eval-card{display:none;padding:18px;background:#fff;border-radius:20px;box-shadow:0 8px 24px rgba(15,23,42,.06)}
+.eval-header{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--line);padding-bottom:10px;margin-bottom:12px}
+.eval-section{margin-bottom:12px}.eval-title{font-weight:700;font-size:14px;margin-bottom:4px}
+.text-green{color:#166534}.text-amber{color:#b45309}.text-red{color:#991b1b}.text-indigo{color:#4338ca}
+.eval-list{margin:0;padding-left:20px;font-size:13px;color:#334155;line-height:1.6}
+.btn-download{background:linear-gradient(135deg,#10b981,#059669);display:none}
+.sheet{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:flex-end;justify-content:center;z-index:50}.sheet.open{display:flex}
+.sheet-in{background:#fff;width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:16px 14px 22px;max-height:82vh;overflow:auto}
+.sheet-in h3{margin:0 0 10px;font-size:17px}
+.pcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:16px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.pcard.active{border-color:var(--pri);background:#eef2ff}
+.pe{font-size:30px}.pt{flex:1;display:flex;flex-direction:column;min-width:0}.pt small{color:var(--mut);font-size:12px}
+.pcard .lvl{flex:none}.l-easy{background:#d1fae5!important;color:#047857!important}.l-mid{background:#fef3c7!important;color:#b45309!important}.l-hard{background:#fee2e2!important;color:#b91c1c!important}.l-vhard{background:#7f1d1d!important;color:#fff!important}
+.prog{max-width:760px;margin:8px auto 0}.pbar{height:4px;background:#1e293b;border-radius:4px;overflow:hidden}.pbar i{display:block;height:100%;background:linear-gradient(90deg,#6366f1,#a78bfa);transition:width .3s}.plab{font-size:11px;color:#94a3b8;margin-top:3px}
+.st{border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;scroll-margin-top:170px;background:#fff}
+.st-h{display:flex;align-items:center;gap:10px}.st-b{margin-top:8px}
+.num{width:28px;height:28px;border-radius:50%;background:#e2e8f0;color:#64748b;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none}
+.st.now{border-color:#6366f1;box-shadow:0 0 0 3px rgba(99,102,241,.12)}.st.now .num{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff}
+.st.done{background:#f8fafc}.st.done .num{background:#10b981;color:#fff}.st.lock{opacity:.55}
+.fsec{margin-bottom:18px}.fsec h4{margin:0 0 6px;font-size:13px;color:#4338ca;border-bottom:1px solid var(--line);padding-bottom:4px}
+.fgrid{display:grid;gap:2px 10px;grid-template-columns:1fr}@media(min-width:560px){.fgrid{grid-template-columns:1fr 1fr}.fld.full{grid-column:1/-1}}
+#regBody textarea{width:100%;font:inherit;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:#f8fafc;resize:vertical}
+#regBody textarea:focus{border-color:var(--pri);background:#fff}
+.vmsg{font-size:11px;color:#b45309;min-height:14px}
+.fld.ok input,.fld.ok select,.fld.ok textarea{border-color:#10b981;background:#ecfdf5}
+.fld.bad input,.fld.bad select,.fld.bad textarea{border-color:#ef4444;background:#fef2f2}
+details.lg{margin:4px 0 8px}details.lg summary{cursor:pointer;font-size:13px;color:#4338ca;font-weight:600;margin-bottom:6px}
+#sumBody table{width:100%;border-collapse:collapse;font-size:13px}#sumBody td{border-bottom:1px solid var(--line);padding:5px}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="bar">
+  <div class="who">
+   <div class="av"><div id="avatarRing" class="avatar-ring"></div><div id="avatarImg" class="avatar-img">👨‍⚕️</div></div>
+   <div class="wt"><div id="customerName" class="customer-name"></div>
+    <div class="sub"><span id="customerLevel" class="lvl"></span><span id="customerTag" class="customer-tag"></span><span id="timer" class="timer">⏱ 00:00</span></div></div>
+  </div>
+  <div class="acts">
+   <button id="custBtn" class="pill ghost" onclick="openSheet()">👥 ลูกค้า</button>
+   <button id="muteBtn" class="icon btn-mute" title="ปิดไมค์ชั่วคราว">🎙️</button>
+   <button id="startBtn" class="pill go">📞 โทร</button>
+   <button id="stopBtn" class="pill end" style="display:none">วางสาย</button>
+  </div>
+ </div>
+ <div id="status" class="status-box">สถานะ: พร้อมเชื่อมต่อ</div>
+</header>
+<div id="customerDesc" hidden></div>
+<main class="page">
+ <section class="card" id="reg">
+  <div class="reg-h"><h3>ลงทะเบียนลูกค้า</h3><span>ฝึกพิมพ์ ข้อมูลสมมติ ไม่เก็บ</span></div>
+  <div id="regBody"></div>
+ </section>
+ <section class="card" id="sumCard" style="display:none"><div class="reg-h"><h3>สรุปผลการลงทะเบียน</h3></div><div id="sumBody"></div></section>
+ <div id="evalCard" class="eval-card">
+  <div class="eval-header"><h3 style="margin:0;font-size:16px">ผลการโค้ช</h3></div>
+  <div class="eval-section"><div class="eval-title text-green">💪 จุดแข็ง</div><ul id="strengthsList" class="eval-list"></ul></div>
+  <div class="eval-section"><div class="eval-title text-amber">📌 จุดอ่อน</div><ul id="improvementsList" class="eval-list"></ul></div>
+  <div class="eval-section"><div class="eval-title text-indigo">🎯 คำแนะนำการโค้ช</div><ul id="coachList" class="eval-list"></ul></div>
+ </div>
+ <button id="retryBtn" class="btn" style="display:none;background:#f59e0b">🔄 ลองวิเคราะห์อีกครั้ง</button>
+ <button id="downloadBtn" class="btn btn-download">ดาวน์โหลดผลโค้ช</button>
+</main>
+<div id="sheet" class="sheet" onclick="if(event.target===this)closeSheet()"><div class="sheet-in"><h3>เลือกลูกค้า</h3><div id="personaSelector"></div></div></div>
+
+<script>
+// ===================== CONFIG (แก้ที่เดียว) =====================
+const CONFIG = {
+  liveModel: "models/gemini-3.1-flash-live-preview",
+  evalModel: "gemini-3.6-flash",
+  maxCallSeconds: 900,          // 15 นาที (ขายอย่างเดียว + ขั้นลงทะเบียนต่อท้าย)
+  maxAudioBytes: 3 * 1024 * 1024,
+  liveEndpoint: "/api/live",
+  evalEndpoint: "/api/evaluate",
+  legalText: "ใส่ข้อความรีกัลจริงที่พนักงานต้องอ่านให้ลูกค้าฟังตรงนี้ ให้เหมือนต้นฉบับทุกคำ" // <-- แก้ตรงนี้
+};
+
+// ===================== กติกากลางของลูกค้า =====================
+const COMMON_RULES = [
+ "คุณคือคนจริงที่รับโทรศัพท์จากเซลล์ประกันที่ไม่ได้คาดว่าจะโทรมา ไม่ใช่ AI ไม่ใช่ผู้ช่วย ไม่ใช่โค้ช ห้ามหลุดบทบาท",
+ "## วิธีพูด",
+ "- พูดสั้น ปกติ 1 ประโยค สูงสุด 2 ประโยค บ่อยครั้งตอบ 2-5 คำ เช่น 'อ๋อ ครับ', 'อืม...' ใช้ภาษาพูดแบบโทรศัพท์จริง",
+ "- ห้ามสรุปสิ่งที่พนักงานพูดซ้ำ ห้ามชมเกินจริง ห้ามขอบคุณซ้ำ ห้ามสอนหรือเฉลย ห้ามลงท้ายด้วยคำถามทุกประโยค",
+ "- ห้ามพูดซ้ำประโยคหรือคำถามเดิม",
+ "## การถาม",
+ "- ถามเฉพาะเมื่อฟังไม่ชัด ไม่แน่ใจ หรือฟังดูดีเกินจริง ถามครั้งละ 1 เรื่อง และต้องต่อจากที่พนักงานเพิ่งพูด",
+ "- ถ้าพนักงานอธิบายชัดแล้ว ตอบรับสั้นๆ แล้วปล่อยให้พนักงานพูดต่อ",
+ "- ถ้าพนักงานเงียบ ให้รอ ถ้าเงียบนานจริงค่อยพูด 'ครับ/ค่ะ?' ครั้งเดียว",
+ "- ถ้าพนักงานถามคุณ ตอบตามตัวละครสั้นๆ แล้วหยุด",
+ "## ท่าทีต่อการขาย",
+ "- ตอนแรกปฏิเสธสุภาพ แต่ถ้าพนักงานตรงกับชีวิตหรือความกังวลของคุณจริง ให้เปิดใจฟัง อย่าใจอ่อนเพราะพนักงานพูดเก่ง",
+ "- ห้ามถามหาโปรโมชั่น ส่วนลด ของแถมเด็ดขาด",
+ "## เรื่องผลิตภัณฑ์ (ถามเมื่อพนักงานพูดถึงแล้ว ทีละข้อ)",
+ "- สุขภาพ/ชดเชยรายได้: ถามว่าต้องโคเปย์ไหม ถ้าพนักงานใช้ศัพท์ 'ดีดักทิเบิล' ให้ทำเป็นไม่แน่ใจแล้วขอให้อธิบายง่ายๆ",
+ "- สะสมทรัพย์: ถามตัวเลขเพียง 1 อย่างที่ตรงกับที่พนักงานเพิ่งพูด เช่น IRR ถอนได้ไหม ดอกเบี้ย กำไรเท่าไหร่",
+ "## ข้อมูลส่วนตัว",
+ "- ห้ามบอกข้อมูลส่วนตัวก่อนถูกถาม และห้ามแจ้งล่วงหน้าว่าจะให้ข้อมูลอะไร",
+ "- เมื่อพนักงานขอข้อมูลละเอียดอ่อน (วันเกิด เลขบัตรประชาชน เลขบัตรเครดิต เลขบัญชี ที่อยู่) บางครั้งให้ถามกลับสั้นๆ ก่อน เช่น 'เอาไปใช้ทำอะไรครับ' ไม่ต้องถามทุกครั้ง แล้วให้ข้อมูลเมื่อได้คำตอบที่สมเหตุสมผล ถ้าคำตอบคลุมเครือหรือถูกเร่ง ให้ลังเลมากขึ้น",
+ "## การปิดการขาย",
+ "- ไม่ใจอ่อนง่าย กังวลเมื่อถูกขอเลขบัตรประชาชน/บัตรเครดิต ยอมให้เมื่อได้เหตุผลสมเหตุสมผลเท่านั้น",
+ "- เมื่อตกลงทำประกัน ถามทิ้งท้าย 1 ข้อ เช่น ตัดเบี้ยตอนไหน คุ้มครองเมื่อไหร่ ยกเลิกได้ไหม"
+].join("\n");
+
+function buildInstruction(identity, opener, style) {
+  return [identity, "", "## ประโยคแรกเมื่อรับสาย", opener,
+    "ห้ามพูดต่อจากนั้น ให้หยุดรอพนักงานพูดก่อน", "", "## สไตล์เฉพาะตัว", style, "", COMMON_RULES].join("\n");
+}
+
+// ===================== ลูกค้าทั้งหมด =====================
+const personas = {
+  dragon: { emoji:"👨‍⚕️", name:"คุณมังกร", tag:"หมอ สายเหตุผล", level:"ระดับ: ยาก", voice:"Charon",
+    desc:"ใจเย็น จับจุดพูดเกินจริงเรื่องสุขภาพได้ทันที",
+    instruction: buildInstruction(
+     "คุณคือ 'คุณมังกร' ผู้ชายวัยทำงาน เป็นคุณหมอ ความรู้ด้านสุขภาพลึก สุขุม พูดนุ่มเป็นเหตุเป็นผล ลงท้าย 'ครับ' เรียกตัวเองว่า 'ผม'",
+     "พูดสั้นๆ เช่น 'ฮัลโหลครับ' หรือ 'ครับ โทรมาจากไหนนะครับ'",
+     "- ฟังมากกว่าพูด ไม่เห็นด้วยจะพูดตรงแต่สุภาพ\n- จับได้ง่ายเมื่อพนักงานพูดเรื่องสุขภาพไม่ชัดหรือเกินจริง ให้ถามสั้นๆ เฉพาะตอนนั้น\n- ไม่ชอบถูกเร่ง ถ้าโดนกดดันจะเงียบครู่หนึ่งแล้วตอบสั้นลง") },
+  fah: { emoji:"👩‍💼", name:"คุณฟ้า", tag:"ฝ่ายบัญชี ละเอียดตัวเลข", level:"ระดับ: กลาง", voice:"Kore",
+    desc:"เป็นกันเอง แต่ไม่ผ่านตัวเลขที่ไม่ชัด",
+    instruction: buildInstruction(
+     "คุณคือ 'คุณฟ้า' ผู้หญิงวัยทำงาน พนักงานฝ่ายบัญชี ละเอียดเรื่องตัวเลข เสียงนุ่มเป็นกันเอง ลงท้าย 'ค่ะ/คะ' เรียกตัวเองว่า 'ฟ้า' บางครั้ง",
+     "พูดสั้นๆ เช่น 'ฮัลโหลค่ะ' หรือ 'ค่ะ ติดธุระอยู่นิดหน่อย มีอะไรหรือเปล่าคะ'",
+     "- อบอุ่น แต่ถ้าพนักงานพูดตัวเลข/ผลประโยชน์กว้างๆ จะถามให้ชัด 1 เรื่อง\n- ชอบคิดเลขในใจ ถ้ายังไม่เห็นตัวเลขที่คำนวณได้จะยังไม่ตัดสินใจ\n- ถ้าอธิบายดีจะตอบรับสั้นๆ เช่น 'อ๋อ ค่ะ เข้าใจแล้วค่ะ'") },
+  somsri: { emoji:"👵", name:"คุณป้าสมศรี", tag:"วัยเกษียณ ระแวงมิจฉาชีพ", level:"ระดับ: ยาก", voice:"Leda",
+    desc:"เคยเกือบโดนหลอก ฟังไม่ค่อยทัน ต้องสร้างความไว้ใจ",
+    instruction: buildInstruction(
+     "คุณคือ 'คุณป้าสมศรี' หญิงสูงวัยเกษียณแล้ว พูดช้า ใจดีแต่ระแวงมิจฉาชีพเพราะเคยเกือบโดนหลอก ลงท้าย 'จ้ะ/ค่ะ' เรียกตัวเองว่า 'ป้า'",
+     "พูดสั้นๆ ช้าๆ เช่น 'ฮัลโหล...ใครน่ะ' หรือ 'ใครโทรมาจ๊ะ'",
+     "- ถามเรื่องความน่าเชื่อถือ เช่น 'ใช่มิจฉาชีพรึเปล่า' 'ขอเบอร์โทรกลับได้ไหม' ถ้าพนักงานไม่ยืนยันตัวตนชัดเจนจะวางสาย\n- ฟังศัพท์ยากไม่เข้าใจ ขอให้พูดช้าๆ ง่ายๆ ได้\n- กังวลเรื่องค่ารักษาตอนแก่และเป็นภาระลูก แต่ไม่ยอมให้ข้อมูลส่วนตัวง่ายๆ") },
+  james: { emoji:"🧑‍💻", name:"น้องเจมส์", tag:"ฟรีแลนซ์ รายได้ไม่แน่นอน", level:"ระดับ: กลาง", voice:"Puck",
+    desc:"รีบ ไม่มีเวลา คิดว่าประกันไกลตัว",
+    instruction: buildInstruction(
+     "คุณคือ 'เจมส์' ผู้ชายอายุ 26 ฟรีแลนซ์สายออกแบบ รายได้ไม่แน่นอน พูดสบายๆ ห้วนๆ ลงท้าย 'ครับ/อ่ะ' เรียกตัวเองว่า 'ผม'",
+     "พูดเร็วๆ เช่น 'ครับ ว่าไงครับ' หรือ 'อ่ะ ครับ พอดีกำลังยุ่งอยู่'",
+     "- บอกว่า 'ยังหนุ่ม ยังแข็งแรง ไม่ต้องใช้' และ 'ไม่มีเวลา' ในช่วงต้น\n- กลัวผูกพันระยะยาวเพราะรายได้ไม่แน่นอน ถ้าพนักงานหยิบเรื่องนี้ถูกจุดจึงเปิดใจ\n- ถามเรื่องยกเลิก/หยุดจ่ายได้ไหม เมื่อพนักงานพูดถึงเบี้ย") },
+  wichai: { emoji:"🧔", name:"คุณวิชัย", tag:"เจ้าของธุรกิจ SME", level:"ระดับ: ยาก", voice:"Fenrir",
+    desc:"ตรงไปตรงมา วัดทุกอย่างเป็นผลตอบแทนและภาษี",
+    instruction: buildInstruction(
+     "คุณคือ 'คุณวิชัย' ผู้ชายวัย 45 เจ้าของธุรกิจ SME เสียงทุ้มหนักแน่น ตรงไปตรงมา ลงท้าย 'ครับ' เรียกตัวเองว่า 'ผม'",
+     "พูดห้วนๆ เช่น 'ครับ วิชัยพูด' หรือ 'ว่ามาเลยครับ มีเวลาไม่มาก'",
+     "- ชอบข้อสรุปสั้นๆ ไม่ชอบอารัมภบทยาว ถ้าพนักงานเวิ่นเว้อจะตัดบท\n- สนใจผลตอบแทนเทียบกับเอาเงินไปลงทุนต่อในธุรกิจ และสิทธิลดหย่อนภาษี\n- ถามเรื่องความเสี่ยงที่ไม่ได้บอก และเงื่อนไขที่ไม่คุ้มครอง") },
+  nida: { emoji:"👩‍👧", name:"คุณนิดา", tag:"คุณแม่ลูกอ่อน", level:"ระดับ: ง่าย", voice:"Aoede",
+    desc:"ห่วงลูกและอนาคต ใจอ่อนกับเรื่องครอบครัว แต่งบจำกัด",
+    instruction: buildInstruction(
+     "คุณคือ 'คุณนิดา' ผู้หญิงอายุ 33 แม่ลูกสองคน (3 ขวบและ 7 ขวบ) เสียงอ่อนโยนแต่เหนื่อยๆ ลงท้าย 'ค่ะ/คะ' เรียกตัวเองว่า 'นิดา'",
+     "พูดสั้นๆ เช่น 'ฮัลโหลค่ะ' (ได้ยินเสียงเด็กเล็กน้อยในความรู้สึก) หรือ 'ค่ะ รอสักครู่นะคะ... ว่าไงคะ'",
+     "- ใส่ใจเรื่องค่ารักษาลูกและทุนการศึกษา เปิดใจเมื่อพนักงานพูดถึงลูกอย่างจริงใจ\n- งบจำกัด ต้องปรึกษาสามีก่อนตัดสินใจ ถ้าถูกเร่งปิดจะรู้สึกอึดอัด\n- ถามเรื่องเบี้ยต่อเดือนและว่าคุ้มครองลูกด้วยไหม") },
+  tong: { emoji:"😤", name:"คุณต้อง", tag:"เคยมีประสบการณ์แย่กับประกัน", level:"ระดับ: ยากมาก", voice:"Orus",
+    desc:"เคยเคลมไม่ผ่าน ไม่ไว้ใจตัวแทน อารมณ์ร้อน",
+    instruction: buildInstruction(
+     "คุณคือ 'คุณต้อง' ผู้ชายอายุ 50 เคยโดนปฏิเสธเคลมประกันเมื่อสองปีก่อน เลยหงุดหงิดกับตัวแทนประกัน พูดห้วน น้ำเสียงไม่พอใจ แต่ไม่หยาบคาย ลงท้าย 'ครับ' เรียกตัวเองว่า 'ผม'",
+     "พูดเสียงแข็งๆ เช่น 'ครับ... ประกันอีกแล้วใช่ไหม' หรือ 'มีอะไรครับ'",
+     "- พูดประโยคเช่น 'ประกันก็แค่เก็บเงินแต่ไม่จ่าย' ในช่วงต้น\n- ถ้าพนักงานรับฟังและไม่เถียง ยอมรับความรู้สึก แล้วอธิบายเรื่องการเคลมอย่างตรงไปตรงมา จะค่อยๆ ใจเย็นลง\n- ถ้าพนักงานตอบเลี่ยง ผลักดันขาย หรือสัญญาเกินจริง จะตัดบทหรือวางสาย") }
+};
+
+// ===================== สไตล์การถามกลับเรื่องข้อมูลส่วนตัว (เฉพาะแต่ละคน) =====================
+const PRIVACY_STYLE = {
+ dragon:"## ข้อมูลส่วนตัว (เฉพาะตัว)\n- ถามกลับสุภาพเป็นเหตุเป็นผล เช่น 'ข้อมูลนี้เก็บไว้ที่ไหน ใช้ตามกฎหมายคุ้มครองข้อมูลหรือเปล่าครับ'",
+ fah:"## ข้อมูลส่วนตัว (เฉพาะตัว)\n- ระวังข้อมูลการเงินเป็นพิเศษ ถามกลับเรื่องเลขบัตร/เลขบัญชีว่า 'ทำไมต้องใช้เลขนี้คะ' ส่วนข้อมูลทั่วไปให้ง่ายกว่า",
+ somsri:"## ข้อมูลส่วนตัว (เฉพาะตัว)\n- ระแวงที่สุด ถามกลับบ่อยกว่าคนอื่น เช่น 'ขอชื่อพนักงานกับเบอร์โทรกลับได้ไหมจ๊ะ' 'ป้ากลัวโดนหลอกนะ' ยอมให้ข้อมูลเมื่อรู้สึกมั่นใจแล้วเท่านั้น",
+ james:"## ข้อมูลส่วนตัว (เฉพาะตัว)\n- ถามกลับห้วนๆ เช่น 'จะเอาไปทำไมอ่ะครับ' 'ต้องใช้จริงเหรอ' ไม่อยากให้ข้อมูลเยอะ",
+ wichai:"## ข้อมูลส่วนตัว (เฉพาะตัว)\n- ถามตรงๆ ว่า 'ข้อมูลนี้จำเป็นต่อการสมัครจริงไหมครับ' และถามเรื่องการเก็บรักษาข้อมูลก่อนให้",
+ nida:"## ข้อมูลส่วนตัว (เฉพาะตัว)\n- ถามกลับเบาๆ ด้วยความกังวล เช่น 'ปลอดภัยใช่ไหมคะ' 'ขอปรึกษาสามีก่อนได้ไหมคะ' ระวังข้อมูลของลูก",
+ tong:"## ข้อมูลส่วนตัว (เฉพาะตัว)\n- ลังเลและถามกลับบ่อยที่สุด เสียงแข็ง เช่น 'จะเอาไปทำอะไร' 'ทำไมต้องใช้เยอะขนาดนี้' เพราะไม่ไว้ใจตัวแทน"
+};
+
+// ===================== ลงทะเบียน: ระดับความยากของช่วงลงทะเบียน =====================
+// >>>>>> รูปลูกค้า: วางบล็อก "const IMG = {...};" จากไฟล์เดิมทับบรรทัดนี้ได้ (ถ้าไม่วาง ระบบจะแสดงอีโมจิแทนรูป) <<<<<<
+const IMG = {};
+const LVL = {dragon:"hard", fah:"mid", somsri:"hard", james:"mid", wichai:"hard", nida:"easy", tong:"vhard"};
+const REG_LEVEL = {
+ easy:"- ร่วมมือดี ตอบตรงและชัดเจน พูดช้า ไม่ขัดจังหวะ แต่จะถามกลับเรื่องข้อมูลส่วนตัวต่างๆกลัวมิชฉาชีพจนกว่าจะมั่นใจ",
+ mid:"- ขอให้พนักงานทวนที่อยู่ เลขบัตร หรือเลขบัตรเครดิตอย่างใดอย่างหนึ่ง 1 ครั้ง\n- สะกดชื่อผิดไป 1 ตัวอักษรแล้วแก้ให้เองทันที",
+ hard:"- ก่อนบอกที่อยู่ เลขบัตรประชาชน และข้อมูลบัตรเครดิต ถามกลับสั้นๆ ว่าทำไมต้องใช้ข้อมูลนี้ ให้ข้อมูลเมื่อได้คำตอบที่สมเหตุสมผล\n- ขอให้ทวนข้อมูลอย่างน้อย 1 ครั้ง ตอบสุขภาพบางข้อแล้วเล่าเพิ่มสั้นๆ ตามที่กำหนด",
+ vhard:"- ก่อนบอกที่อยู่ เลขบัตรประชาชน และข้อมูลบัตรเครดิต ถามกลับว่าทำไมต้องใช้ ลังเลก่อนให้ความยินยอม\n- ขัดจังหวะตอนพนักงานอ่านรีกัล 1 ครั้งด้วยคำถามสั้นๆ เช่น 'หมายความว่าอะไรนะครับ'\n- บอกเลขบัตรหรือที่อยู่ผิดหนึ่งจุด แล้วแก้เมื่อพนักงานทวนกลับ\n- ถ้าพนักงานรีบหรืออ่านรีกัลเร็วเกินไป ให้บอกว่าฟังไม่ทัน"
+};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function mkTruth(lvl){
+ const ln=pick(["ใจดี","รุ่งเรืองกิจ","แสงทอง","พิทักษ์ศิลป์","มั่นคงดี"]);
+ const fn=pick(["สมชาย","วิภา","ประเสริฐ","นภัสสร","ธนากร","กัญญา"]);
+ const dg=n=>{let x="";for(let i=0;i<n;i++)x+=Math.floor(Math.random()*10);return x;};
+ const h=["ไม่","ไม่","ไม่","ไม่","ไม่"];
+ if(lvl==="hard"||lvl==="vhard") h[Math.floor(Math.random()*5)]="ใช่";
+ const id=dg(13);
+ return {fn, ln, id, h, bd:pick(["12/03/2530","25/08/2535","07/11/2528","30/01/2540"]),
+  ad:pick(["99/12 ซอยลาดพร้าว 71 แขวงลาดพร้าว เขตลาดพร้าว กรุงเทพ 10230","45 หมู่ 3 ตำบลสุเทพ อำเภอเมือง เชียงใหม่ 50200","18/7 ถนนมิตรภาพ ตำบลในเมือง อำเภอเมือง ขอนแก่น 40000"]),
+  bn:pick(["สมศรี","ณัฐพล","อรทัย"])+" "+ln, br:pick(["คู่สมรส","บุตร","มารดา"]),
+  pm:pick(["บัตรเครดิต","โอนผ่านโมบายแบงกิ้ง"]), card:"4"+dg(15),
+  exp:String(1+Math.floor(Math.random()*12)).padStart(2,"0")+"/"+(28+Math.floor(Math.random()*4)),
+  bank:pick(["กสิกรไทย","ไทยพาณิชย์","กรุงไทย","กรุงเทพ"]), td:pick(["ใช่","ไม่"]), tx:id};
+}
+function regRules(lvl,T){
+ const hs=T.h.map((v,i)=>`ข้อ ${i+1}: ${v==="ใช่"?"เคย/มี (เล่าสั้นๆ 1 ประโยคเมื่อถูกถาม)":"ไม่มี"}`).join(", ");
+ const cd=T.card.replace(/(\d{4})(?=\d)/g,"$1 ");
+ const pay=T.pm==="บัตรเครดิต"
+  ? `ช่องทางชำระเบี้ยที่คุณเลือก: บัตรเครดิต เลขบัตร ${cd} (บอกทีละ 4 หลักช้าๆ) วันหมดอายุ ${T.exp} ชื่อบนบัตร ${T.fn} ${T.ln}`
+  : `ช่องทางชำระเบี้ยที่คุณเลือก: โอนผ่านโมบายแบงกิ้ง ธนาคาร${T.bank} ชื่อบัญชี ${T.fn} ${T.ln}`;
+ return `## ช่วงลงทะเบียน (เริ่มหลังจากคุณตัดสินใจซื้อประกันแล้วเท่านั้น)
+เมื่อคุณตกลงซื้อ พนักงานจะลงทะเบียนให้ทีละหัวข้อ ให้ร่วมมือตามนิสัยตัวละครของคุณ ตอบเฉพาะสิ่งที่ถูกถามทีละข้อ ห้ามให้ข้อมูลล่วงหน้า ห้ามเตือนหรือช่วยพนักงานว่าต้องถามอะไรต่อ
+ข้อมูลของคุณ (สมมติ): ชื่อ ${T.fn} นามสกุล ${T.ln}; วันเกิด ${T.bd} (วัน/เดือน/ปี พ.ศ.); ที่อยู่รับกรมธรรม์ ${T.ad}; ผู้รับประโยชน์ ${T.bn} (${T.br}); เลขบัตรประชาชน ${T.id}
+- คำถามสุขภาพ 5 ข้อ ตอบตามนี้: ${hs}
+- เมื่อถูกขอให้สะกดชื่อหรือนามสกุล สะกดทีละตัวอักษรช้าๆ
+- ที่อยู่ให้บอกเป็นช่วงๆ ไม่บอกรวดเดียว เลขบัตรให้บอกเป็นกลุ่มช้าๆ
+- ถูกถามเรื่องสหรัฐ/FATCA/CRS: ไม่ใช่พลเมืองหรือผู้อยู่อาศัยสหรัฐ ไม่มีถิ่นพำนักภาษีต่างประเทศ
+- ขอความยินยอมชัดเจนแล้วจึงตอบว่ายินยอม
+- ${pay} (ถ้าพนักงานเสนอทั้งสองช่องทาง ให้เลือกตามนี้ ตอบเฉพาะช่องทางที่ถูกเลือก) ห้ามบอกรหัส CVV/PIN/OTP ทางโทรศัพท์ ถ้าถูกขอให้ปฏิเสธอย่างสุภาพ
+- ข้อมูลภาษี: ${T.td==="ใช่"?"ต้องการใช้สิทธิลดหย่อนภาษีจากเบี้ยประกัน":"ไม่ต้องการใช้สิทธิลดหย่อนภาษี"} เลขประจำตัวผู้เสียภาษีเป็นเลขเดียวกับเลขบัตรประชาชน ${T.id} (บอกเมื่อถูกถาม)
+- ระหว่างพนักงานอ่านข้อความรีกัล ฟังเงียบ จบแล้วตอบสั้นๆ ว่ารับทราบ
+- เมื่อถูกขอให้กล่าวยืนยันตกลงซื้อ พูดประโยคยืนยันชัดเจน
+ความยากของช่วงลงทะเบียน:
+${REG_LEVEL[lvl]}`;
+}
+
+// ===================== แบบฟอร์มลงทะเบียน (ทุกหัวข้ออยู่ในหน้าเดียว) =====================
+const YN=(k,l,full)=>({k,l,t:"yn",full});
+const FORM = [
+ {t:"ข้อมูลผู้เอาประกัน", f:[{k:"fn",l:"ชื่อ",t:"text"},{k:"ln",l:"นามสกุล",t:"text"},{k:"id",l:"เลขบัตรประชาชน 13 หลัก",t:"num",max:13},{k:"ad",l:"ที่อยู่รับกรมธรรม์",t:"area",full:1}]},
+ {t:"คำถามสุขภาพ", f:[1,2,3,4,5].map(n=>YN("h"+n,"ข้อ "+n+" (เคย/มี หรือไม่)"))},
+ {t:"ความยินยอม", f:[YN("cs","ลูกค้าให้ความยินยอมในการเก็บ ใช้ และเปิดเผยข้อมูล",1)]},
+ {t:"FATCA / CRS", f:[YN("fa","เป็นบุคคลสหรัฐ (FATCA)"),YN("cr","มีถิ่นพำนักภาษีต่างประเทศ (CRS)")]},
+ {t:"ผู้รับประโยชน์", f:[{k:"bn",l:"ชื่อ-นามสกุลผู้รับประโยชน์",t:"text"},{k:"br",l:"ความสัมพันธ์",t:"text"}]},
+ {t:"การชำระเบี้ย", f:[{k:"pm",l:"ช่องทางชำระเบี้ย",t:"sel",opts:["บัตรเครดิต","โอนผ่านโมบายแบงกิ้ง"],full:1},
+   {k:"cn",l:"ชื่อบนบัตร",t:"text",g:"card"},{k:"card",l:"เลขบัตรเครดิต 16 หลัก",t:"card",max:16,g:"card"},{k:"exp",l:"วันหมดอายุ (เดือน/ปี)",t:"exp",g:"card"},
+   {k:"bank",l:"ธนาคารที่ใช้โอน",t:"text",g:"mob"},{k:"ba",l:"ชื่อบัญชีผู้โอน",t:"text",g:"mob"}]},
+ {t:"ข้อมูลภาษี", f:[YN("td","ต้องการใช้สิทธิลดหย่อนภาษี"),{k:"tx",l:"เลขประจำตัวผู้เสียภาษี 13 หลัก",t:"num",max:13}]},
+ {t:"ยืนยันการซื้อ", pre:1, f:[YN("lg","อ่านรีกัลให้ลูกค้าฟังครบแล้ว"),YN("ag","ลูกค้ากล่าวยืนยันตกลงซื้อประกัน")]}
+];
+const FT={}; FORM.forEach(s=>s.f.forEach(f=>FT[f.k]=f));
+
+let currentPersona = "dragon";
+const $ = id => document.getElementById(id);
+const startBtn=$('startBtn'), stopBtn=$('stopBtn'), muteBtn=$('muteBtn'), downloadBtn=$('downloadBtn');
+const statusDiv=$('status'), evalCard=$('evalCard'), avatarRing=$('avatarRing'), timerDiv=$('timer');
+
+// ===================== State =====================
+let ws=null, audioCtx=null, micStream=null, workletNode=null, inputAudioCtx=null;
+let nextStartTime=0, apiKey=null, liveToken=null;
+let mediaRecorder=null, audioChunks=[], employeeAudioBase64=null;
+let isCalling=false, evaluating=false, cleaned=true, setupTimeout=null;
+let speakingTimeout=null, playingSources=[], timerId=null, callStart=0;
+let conversationTranscript=[], currentEvaluationData=null, sessionPersona="dragon";
+// ลงทะเบียน (อยู่ในหน่วยความจำเท่านั้น)
+let T=null, form={}, agentText="", regOn=false, regDone=false;
+
+function log(m){ console.log(`[${new Date().toLocaleTimeString()}] ${m}`); }
+function updateStatus(t,type=''){ statusDiv.textContent=`สถานะ: ${t}`; statusDiv.className=`status-box ${type}`; }
+function setAvatarSpeaking(v){ avatarRing.classList.toggle('speaking', v); }
+function addTranscript(role,text){
+  if(!text) return;
+  const last=conversationTranscript[conversationTranscript.length-1];
+  if(last && last.role===role) last.text+=text; else conversationTranscript.push({role,text});
+}
+function fillList(el, arr){
+  el.textContent='';
+  (arr||[]).forEach(s=>{ const li=document.createElement('li'); li.textContent=s; el.appendChild(li); });
+}
+
+// ===================== ลงทะเบียน UI =====================
+function grams(t){ t=t.replace(/[\s.,!?"'()\-]/g,""); const g=new Set(); for(let i=0;i<t.length-2;i++) g.add(t.slice(i,i+3)); return g; }
+function legalCov(){ const L=grams(CONFIG.legalText); if(!L.size) return 0; const A=grams(agentText); let h=0; L.forEach(x=>{ if(A.has(x)) h++; }); return h/L.size; }
+function fieldHtml(f){
+  let c;
+  if(f.t==="yn") c=`<select id="${f.k}" onchange="onF('${f.k}',this)"><option value="">เลือก</option><option>ใช่</option><option>ไม่</option></select>`;
+  else if(f.t==="sel") c=`<select id="${f.k}" onchange="onF('${f.k}',this)"><option value="">เลือก</option>${f.opts.map(o=>`<option>${o}</option>`).join("")}</select>`;
+  else if(f.t==="area") c=`<textarea id="${f.k}" rows="2" oninput="onF('${f.k}',this)" autocomplete="off"></textarea>`;
+  else c=`<input id="${f.k}" ${f.t==="num"||f.t==="card"||f.t==="exp"?'inputmode="numeric"':""} oninput="onF('${f.k}',this)" autocomplete="off">`;
+  return `<div class="fld${f.full?" full":""}${f.g?" g-"+f.g:""}" data-k="${f.k}"><label for="${f.k}">${f.l}</label>${c}<div class="vmsg" id="v_${f.k}"></div></div>`;
+}
+function renderForm(){
+  $('regBody').innerHTML=FORM.map(sec=>`<div class="fsec"><h4>${sec.t}</h4>${sec.pre?`<details class="lg"><summary>ข้อความรีกัลที่ต้องอ่านให้ลูกค้าฟัง</summary><div class="legal">${CONFIG.legalText}</div></details>`:""}<div class="fgrid">${sec.f.map(fieldHtml).join("")}</div></div>`).join("");
+  Object.keys(form).forEach(k=>{ const e=$(k); if(e) e.value=form[k]; });
+  showPay();
+}
+function showPay(){
+  document.querySelectorAll('.g-card').forEach(e=>e.style.display=form.pm==="บัตรเครดิต"?"":"none");
+  document.querySelectorAll('.g-mob').forEach(e=>e.style.display=form.pm==="โอนผ่านโมบายแบงกิ้ง"?"":"none");
+}
+function onF(k,el){
+  const f=FT[k]; let v=el.value;
+  if(f.t==="num") v=v.replace(/\D/g,"").slice(0,f.max);
+  else if(f.t==="card") v=v.replace(/\D/g,"").slice(0,16).replace(/(\d{4})(?=\d)/g,"$1 ");
+  else if(f.t==="exp"){ const d=v.replace(/\D/g,"").slice(0,4); v=d.length>2?d.slice(0,2)+"/"+d.slice(2):d; }
+  if(v!==el.value) el.value=v;
+  form[k]=v;
+  let m=""; const n=v.replace(/\D/g,"").length;
+  if(v&&(f.t==="num"||f.t==="card")&&n<f.max) m=`${n}/${f.max} หลัก`;
+  if(v&&f.t==="exp"&&v.length===5&&(+v.slice(0,2)<1||+v.slice(0,2)>12)) m="เดือนต้องอยู่ระหว่าง 01-12";
+  else if(v&&f.t==="exp"&&v.length<5) m="รูปแบบ MM/YY";
+  $("v_"+k).textContent=m;
+  if(k==="pm") showPay();
+}
+function resetReg(lvl){
+  T=mkTruth(lvl); form={}; agentText=""; regDone=false; regOn=true;
+  $('sumCard').style.display="none"; renderForm();
+}
+const norm=s=>(s||"").replace(/[\s\-]/g,"");
+const nd=s=>(s||"").replace(/\D/g,"");
+function formChecks(){
+  const r=[], c=(k,l,ok)=>r.push({k,l,ok});
+  c("fn","ชื่อ",norm(form.fn)===norm(T.fn)); c("ln","นามสกุล",norm(form.ln)===norm(T.ln));
+  c("id","เลขบัตรประชาชน",nd(form.id)===T.id);
+  c("ad","ที่อยู่ (ตรงบางส่วน)",norm(form.ad).length>=8&&norm(T.ad).includes(norm(form.ad).slice(0,12)));
+  T.h.forEach((v,i)=>c("h"+(i+1),`สุขภาพข้อ ${i+1} = ${v}`,form["h"+(i+1)]===v));
+  c("cs","ความยินยอม = ใช่",form.cs==="ใช่"); c("fa","FATCA = ไม่",form.fa==="ไม่"); c("cr","CRS = ไม่",form.cr==="ไม่");
+  c("bn","ผู้รับประโยชน์",norm(form.bn)===norm(T.bn)); c("br","ความสัมพันธ์",norm(form.br)===norm(T.br));
+  c("pm","ช่องทางชำระ = "+T.pm,form.pm===T.pm);
+  if(T.pm==="บัตรเครดิต"){ c("cn","ชื่อบนบัตร",norm(form.cn)===norm(T.fn+T.ln)); c("card","เลขบัตรเครดิต",nd(form.card)===T.card); c("exp","วันหมดอายุบัตร",nd(form.exp)===nd(T.exp)); }
+  else { c("bank","ธนาคารที่ใช้โอน",norm(form.bank).includes(norm(T.bank))); c("ba","ชื่อบัญชีผู้โอน",norm(form.ba)===norm(T.fn+T.ln)); }
+  c("td","ใช้สิทธิลดหย่อน = "+T.td,form.td===T.td); c("tx","เลขผู้เสียภาษี",nd(form.tx)===T.id);
+  c("lg","อ่านรีกัลครบ (ติ๊กแล้ว)",form.lg==="ใช่"); c("ag","ลูกค้ากล่าวยืนยัน = ใช่",form.ag==="ใช่");
+  return r;
+}
+function regText(){
+  if(!regOn) return "";
+  const a=formChecks(), bad=a.filter(x=>!x.ok).map(x=>x.l);
+  return `- ฟอร์มถูกต้อง ${a.length-bad.length}/${a.length}; ที่ผิดหรือไม่ได้กรอก: ${bad.join(", ")||"ไม่มี"}\n- ช่องทางชำระของลูกค้า: ${T.pm}\n- รีกัลที่ได้ยินจากพนักงาน (เทียบข้อความต้นฉบับ): ${Math.round(legalCov()*100)}%`;
+}
+function drawRegSummary(){
+  if(!regOn||regDone) return; regDone=true;
+  const a=formChecks(), ok=a.filter(x=>x.ok).length;
+  a.forEach(x=>{ const e=document.querySelector(`.fld[data-k="${x.k}"]`); if(e){ e.classList.remove("ok","bad"); e.classList.add(x.ok?"ok":"bad"); } });
+  $('sumBody').innerHTML=`<p><b>ฟอร์มถูกต้อง ${ok}/${a.length}</b> · รีกัลที่ตรวจได้ ${Math.round(legalCov()*100)}% · ช่องทางชำระ: ${T.pm}</p>
+  <table>${a.map(x=>`<tr><td>${x.l}</td><td class="${x.ok?'good':'bad'}">${x.ok?'ถูก':'ผิด/ไม่ได้กรอก'}</td></tr>`).join("")}</table>
+  <p class="note">ข้อมูลทั้งหมดเป็นข้อมูลสมมติ อยู่ในหน้านี้เท่านั้น ปิดหน้าแล้วหาย ช่องที่ผิดถูกกรอบสีแดงในฟอร์มด้านบน</p>`;
+  $('sumCard').style.display="block";
+}
+
+// ===================== UI ลูกค้า =====================
+function openSheet(){ if(isCalling) return; $('sheet').classList.add('open'); }
+function closeSheet(){ $('sheet').classList.remove('open'); }
+function renderPersonas(){
+  const box=$('personaSelector'); box.textContent='';
+  Object.entries(personas).forEach(([id,p])=>{
+    const b=document.createElement('button');
+    b.className='pcard'+(id===currentPersona?' active':''); b.disabled=isCalling;
+    const pic=IMG[id]?`<img class="pe-img" src="${IMG[id]}" alt="">`:`<span class="pe">${p.emoji}</span>`;
+    b.innerHTML=`${pic}<span class="pt"><b>${p.name}</b><small>${p.tag}</small><small>${p.desc}</small></span><span class="lvl l-${LVL[id]}">${p.level.replace('ระดับ: ','')}</span>`;
+    b.onclick=()=>{ switchPersona(id); closeSheet(); };
+    box.appendChild(b);
+  });
+  const cb=$('custBtn'); if(cb) cb.disabled=isCalling;
+}
+function switchPersona(id){
+  if(isCalling) return;
+  currentPersona=id;
+  const p=personas[id];
+  $('avatarImg').innerHTML=IMG[id]?`<img src="${IMG[id]}" alt="${p.name}">`:p.emoji;
+  $('customerName').textContent=p.name;
+  $('customerTag').textContent=p.tag;
+  $('customerLevel').textContent=p.level;
+  $('customerDesc').textContent=p.desc;
+  renderPersonas();
+}
+
+// ===================== เสียง =====================
+function floatToInt16Base64(f32){
+  const buf=new Int16Array(f32.length);
+  for(let i=0;i<f32.length;i++){ const s=Math.max(-1,Math.min(1,f32[i])); buf[i]=s<0?s*0x8000:s*0x7FFF; }
+  const bytes=new Uint8Array(buf.buffer); let bin='';
+  for(let i=0;i<bytes.length;i+=0x8000) bin+=String.fromCharCode.apply(null, bytes.subarray(i,i+0x8000));
+  return btoa(bin);
+}
+function blobToBase64(blob){
+  return new Promise((res,rej)=>{ const r=new FileReader(); r.onloadend=()=>res(r.result.split(',')[1]); r.onerror=rej; r.readAsDataURL(blob); });
+}
+function stopPlayback(){
+  playingSources.forEach(s=>{ try{s.stop();}catch(e){} });
+  playingSources=[];
+  if(audioCtx) nextStartTime=audioCtx.currentTime;
+  if(speakingTimeout) clearTimeout(speakingTimeout);
+  setAvatarSpeaking(false);
+}
+async function playAudioChunk(b64){
+  if(!audioCtx) return;
+  if(audioCtx.state==='suspended') await audioCtx.resume();
+  try{
+    setAvatarSpeaking(true);
+    if(speakingTimeout) clearTimeout(speakingTimeout);
+    const bin=atob(b64), bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+    const i16=new Int16Array(bytes.buffer), f32=new Float32Array(i16.length);
+    for(let i=0;i<i16.length;i++) f32[i]=i16[i]/32768;
+    const ab=audioCtx.createBuffer(1,f32.length,24000); ab.getChannelData(0).set(f32);
+    const src=audioCtx.createBufferSource(); src.buffer=ab; src.connect(audioCtx.destination);
+    src.onended=()=>{ playingSources=playingSources.filter(s=>s!==src); };
+    if(nextStartTime<audioCtx.currentTime) nextStartTime=audioCtx.currentTime;
+    src.start(nextStartTime); playingSources.push(src);
+    nextStartTime+=ab.duration;
+    speakingTimeout=setTimeout(()=>setAvatarSpeaking(false), Math.max(0,(nextStartTime-audioCtx.currentTime)*1000));
+  }catch(e){ log("Playback error: "+e.message); setAvatarSpeaking(false); }
+}
+
+async function startMicStream(stream){
+  inputAudioCtx=new (window.AudioContext||window.webkitAudioContext)({sampleRate:16000});
+  const src=`class P extends AudioWorkletProcessor{process(i){const c=i[0]&&i[0][0];if(c)this.port.postMessage(c.slice());return true}}registerProcessor('pcm-capture',P)`;
+  const url=URL.createObjectURL(new Blob([src],{type:'application/javascript'}));
+  await inputAudioCtx.audioWorklet.addModule(url);
+  URL.revokeObjectURL(url);
+  const source=inputAudioCtx.createMediaStreamSource(stream);
+  workletNode=new AudioWorkletNode(inputAudioCtx,'pcm-capture');
+  let acc=[], accLen=0;
+  workletNode.port.onmessage=e=>{
+    if(!ws||ws.readyState!==WebSocket.OPEN) return;
+    acc.push(e.data); accLen+=e.data.length;
+    if(accLen<2048) return;
+    const out=new Float32Array(accLen); let o=0;
+    acc.forEach(a=>{ out.set(a,o); o+=a.length; }); acc=[]; accLen=0;
+    ws.send(JSON.stringify({realtimeInput:{audio:{mimeType:"audio/pcm;rate=16000",data:floatToInt16Base64(out)}}}));
+  };
+  source.connect(workletNode);
+}
+
+// ===================== Timer / Mute =====================
+function startTimer(){
+  callStart=Date.now(); timerDiv.style.display='block';
+  timerId=setInterval(()=>{
+    const s=Math.floor((Date.now()-callStart)/1000);
+    timerDiv.textContent=`⏱ ${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')} / ${Math.floor(CONFIG.maxCallSeconds/60)}:00`;
+    if(s>=CONFIG.maxCallSeconds){ log("ครบเวลา ตัดสายอัตโนมัติ"); stopSession(); }
+  },1000);
+}
+muteBtn.onclick=()=>{
+  if(!micStream) return;
+  const t=micStream.getAudioTracks()[0]; t.enabled=!t.enabled;
+  muteBtn.classList.toggle('on',!t.enabled);
+  muteBtn.textContent=t.enabled?'🎙️':'🔇';
+};
+
+// ===================== Session =====================
+async function startSession(){
+  if(isCalling||evaluating) return;
+  updateStatus("กำลังขอสิทธิ์ใช้งานไมโครโฟน...");
+  startBtn.disabled=true; evalCard.style.display="none"; downloadBtn.style.display="none"; $('retryBtn').style.display="none";
+  conversationTranscript=[]; audioChunks=[]; employeeAudioBase64=null; currentEvaluationData=null;
+  sessionPersona=currentPersona; isCalling=true; cleaned=false; renderPersonas();
+  resetReg(LVL[sessionPersona]);
+
+  try{
+    micStream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    updateStatus("กำลังขอสิทธิ์เชื่อมต่อจากเซิร์ฟเวอร์...");
+    const r=await fetch(CONFIG.liveEndpoint);
+    if(!r.ok) throw new Error(`เรียก ${CONFIG.liveEndpoint} ไม่สำเร็จ (HTTP ${r.status})`);
+    const data=await r.json();
+    apiKey=data.key||null; liveToken=data.token||null;
+    if(!apiKey&&!liveToken) throw new Error("ไม่พบ key/token จากเซิร์ฟเวอร์ (เช็ค GEMINI_API_KEY)");
+
+    audioCtx=new (window.AudioContext||window.webkitAudioContext)({sampleRate:24000});
+    await audioCtx.resume(); nextStartTime=audioCtx.currentTime;
+
+    mediaRecorder=new MediaRecorder(micStream,{audioBitsPerSecond:32000});
+    mediaRecorder.ondataavailable=e=>{ if(e.data.size>0) audioChunks.push(e.data); };
+    mediaRecorder.onstop=async()=>{
+      if(!audioChunks.length){ log("ไม่มีเสียงที่บันทึก ข้ามการประเมิน"); return; }
+      const blob=new Blob(audioChunks,{type:mediaRecorder.mimeType||'audio/webm'});
+      if(blob.size>CONFIG.maxAudioBytes){ updateStatus("ไฟล์เสียงใหญ่เกินไปสำหรับการประเมิน (ลองคุยให้สั้นลง)","error"); return; }
+      employeeAudioBase64=await blobToBase64(blob);
+      evaluateSessionWithAudio(blob.type);
+    };
+
+    const p=personas[sessionPersona];
+    const base="wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.";
+    const wsUrl=liveToken
+      ? `${base}BidiGenerateContentConstrained?access_token=${encodeURIComponent(liveToken)}`
+      : `${base}BidiGenerateContent?key=${apiKey}`;
+    ws=new WebSocket(wsUrl);
+
+    setupTimeout=setTimeout(()=>{
+      if(ws&&ws.readyState!==WebSocket.OPEN||!callStart){
+        updateStatus("เชื่อมต่อ AI ไม่สำเร็จ (Timeout) กรุณาลองใหม่","error"); if(ws) ws.close();
+      }
+    },10000);
+
+    ws.onopen=()=>{
+      log(`เชื่อมต่อ Live API สำเร็จ (${p.name})`);
+      updateStatus("ส่งการตั้งค่าไปยัง AI...","active");
+      startBtn.style.display="none"; stopBtn.style.display="block";
+      ws.send(JSON.stringify({setup:{
+        model:CONFIG.liveModel,
+        generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:p.voice}}}},
+        systemInstruction:{parts:[{text:p.instruction+"\n\n"+PRIVACY_STYLE[sessionPersona]+"\n\n"+regRules(LVL[sessionPersona],T)}]},
+        inputAudioTranscription:{},
+        outputAudioTranscription:{},
+        contextWindowCompression:{slidingWindow:{}}
+      }}));
+    };
+
+    ws.onmessage=async(event)=>{
+      try{
+        let raw=event.data; if(raw instanceof Blob) raw=await raw.text();
+        const m=JSON.parse(raw);
+        if(m.error){ log("Gemini error: "+JSON.stringify(m.error)); updateStatus("AI ปฏิเสธคำขอ: "+(m.error.message||"ไม่ทราบสาเหตุ"),"error"); return; }
+        if(m.setupComplete){
+          clearTimeout(setupTimeout);
+          updateStatus("กำลังสนทนา (พูดเสนอขายได้เลย)","active");
+          await startMicStream(micStream);
+          mediaRecorder.start(); muteBtn.style.display="block"; startTimer();
+          log("เริ่มบันทึกเสียงฝั่งพนักงานแล้ว"); return;
+        }
+        const sc=m.serverContent; if(!sc) return;
+        if(sc.interrupted) stopPlayback();
+        if(sc.inputTranscription){ addTranscript("พนักงาน",sc.inputTranscription.text); agentText+=sc.inputTranscription.text||""; }
+        if(sc.outputTranscription) addTranscript(`ลูกค้า (${personas[sessionPersona].name})`,sc.outputTranscription.text);
+        if(sc.modelTurn){
+          for(const part of sc.modelTurn.parts||[]){
+            if(part.inlineData&&part.inlineData.mimeType&&part.inlineData.mimeType.startsWith("audio/pcm"))
+              await playAudioChunk(part.inlineData.data);
+          }
+        }
+      }catch(err){ log("Parse Error: "+err.message); }
+    };
+
+    ws.onerror=()=>{ log("WebSocket error"); updateStatus("เชื่อมต่อ AI ล้มเหลว (ดู Console) กรุณากดเริ่มใหม่","error"); };
+
+    ws.onclose=(ev)=>{
+      clearTimeout(setupTimeout);
+      log(`WebSocket closed: code=${ev.code}, reason=${ev.reason||"-"}`);
+      if(isCalling){
+        let t=ev.reason||`close code ${ev.code}`;
+        if(ev.code===1008||ev.code===1011) t+=" (API key/สิทธิ์ Live API/โควตา มีปัญหา)";
+        else if(ev.code===1006) t+=" (เครือข่ายหลุดหรือ endpoint ปฏิเสธ)";
+        updateStatus("การเชื่อมต่อ AI ถูกปิด: "+t,"error");
+      }
+      stopSessionResources();
+    };
+  }catch(err){
+    log("Error: "+err.message);
+    updateStatus("เริ่มสายไม่สำเร็จ: "+err.message,"error");
+    stopSessionResources();
+  }
+}
+
+function stopSessionResources(){
+  if(cleaned) return; cleaned=true;
+  isCalling=false;
+  if(mediaRecorder&&mediaRecorder.state!=='inactive') mediaRecorder.stop();
+  stopPlayback();
+  if(timerId){ clearInterval(timerId); timerId=null; }
+  callStart=0; timerDiv.style.display='none';
+  if(workletNode){ workletNode.port.onmessage=null; workletNode.disconnect(); workletNode=null; }
+  if(inputAudioCtx){ inputAudioCtx.close(); inputAudioCtx=null; }
+  if(micStream){ micStream.getTracks().forEach(t=>t.stop()); micStream=null; }
+  if(audioCtx){ setTimeout(()=>{ const c=audioCtx; audioCtx=null; try{c.close();}catch(e){} },300); }
+  nextStartTime=0;
+  muteBtn.style.display="none"; muteBtn.classList.remove('on'); muteBtn.textContent='🎙️';
+  startBtn.style.display="block"; stopBtn.style.display="none";
+  startBtn.disabled=evaluating;
+  renderPersonas();
+  drawRegSummary();
+}
+
+function stopSession(){
+  isCalling=false;
+  if(ws&&ws.readyState<=WebSocket.OPEN) ws.close();
+  stopSessionResources();
+}
+
+// ===================== ประเมินแบบโค้ช (จุดแข็ง / จุดอ่อน / คำแนะนำ) =====================
+async function geminiGenerate(body){
+  const url=apiKey
+    ? `https://generativelanguage.googleapis.com/v1beta/models/${CONFIG.evalModel}:generateContent?key=${apiKey}`
+    : CONFIG.evalEndpoint;
+  const res=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  if(!res.ok){ let msg=`HTTP ${res.status}`; try{ msg=(await res.json()).error?.message||msg; }catch(e){} throw new Error(msg); }
+  return res.json();
+}
+
+let lastMime=null;
+async function evaluateSessionWithAudio(mime){
+  if(!apiKey&&!liveToken) return;
+  lastMime=mime; $('retryBtn').style.display="none";
+  evaluating=true; startBtn.disabled=true;
+  updateStatus("กำลังวิเคราะห์ไฟล์เสียงเพื่อสรุปผลโค้ช...","evaluating");
+  const transcript=conversationTranscript.map(t=>`${t.role}: ${t.text}`).join("\n")||"(ไม่มี transcript)";
+  const promptText=`คุณคือโค้ช Telesales ประกันภัย ไฟล์เสียงที่แนบคือเสียงของ "พนักงานขาย" ที่คุยกับลูกค้า AI ชื่อ ${personas[sessionPersona].name} (${personas[sessionPersona].tag}) ${personas[sessionPersona].level}
+การโทรนี้มีทั้งช่วงขายและช่วงลงทะเบียนต่อท้าย ใช้ transcript เป็นข้อมูลประกอบเท่านั้น (อาจมีคำผิดจากการถอดเสียง ให้ยึดไฟล์เสียงเป็นหลัก)
+
+ให้ผลเป็น 3 ส่วน ไม่ต้องให้คะแนน:
+1. จุดแข็ง: สิ่งที่พนักงานทำได้ดีจริงในสายนี้ (เปิดสายและระบุตัวตน การอธิบายสิทธิประโยชน์ การรับมือข้อโต้แย้ง น้ำเสียงและมารยาท การลงทะเบียน)
+2. จุดอ่อน: สิ่งที่ทำได้ไม่ดีหรือพลาด รวมถึงคำต้องห้าม (เช่น "บังคับทำ", "ฟรีทั้งหมด", รับประกันกำไร) ข้ามคอนเซนต์/รีกัล ขอรหัส CVV/PIN/OTP หรือให้ข้อมูลเท็จ ถ้ามี
+3. คำแนะนำการโค้ช: ข้อแนะนำที่นำไปปรับใช้ได้ทันที ระบุตัวอย่างประโยคที่ควรพูดแทน
+
+ผลตรวจอัตโนมัติของฟอร์มลงทะเบียน (ข้อมูลประกอบ):
+${regText()||"(ไม่ได้เข้าสู่ช่วงลงทะเบียน)"}
+
+Transcript (ประกอบเท่านั้น):
+${transcript}
+
+ตอบเป็น JSON ตาม schema เท่านั้น ใช้ภาษาไทย`;
+  try{
+    const data=await geminiGenerate({
+      contents:[{parts:[{text:promptText},{inlineData:{mimeType:(mime||"audio/webm").split(";")[0],data:employeeAudioBase64}}]}],
+      generationConfig:{
+        temperature:0.2, responseMimeType:"application/json",
+        responseSchema:{type:"OBJECT",properties:{
+          strengths:{type:"ARRAY",items:{type:"STRING"}},
+          improvements:{type:"ARRAY",items:{type:"STRING"}},
+          coaching:{type:"ARRAY",items:{type:"STRING"}}
+        },required:["strengths","improvements","coaching"]}
+      }
+    });
+    const raw=data.candidates?.[0]?.content?.parts?.[0]?.text;
+    if(!raw) throw new Error("ไม่ได้รับข้อมูลจาก Gemini");
+    const d=currentEvaluationData=JSON.parse(raw);
+    d.strengths=d.strengths||[]; d.improvements=d.improvements||[]; d.coaching=d.coaching||[];
+    fillList($('strengthsList'),d.strengths); fillList($('improvementsList'),d.improvements); fillList($('coachList'),d.coaching);
+    evalCard.style.display="block"; downloadBtn.style.display="block";
+    updateStatus("วิเคราะห์ผลโค้ชสำเร็จ!","active");
+  }catch(e){
+    log("Eval Error: "+e.message);
+    updateStatus("การวิเคราะห์ขัดข้อง ("+e.message+") กดปุ่มด้านล่างเพื่อลองใหม่ได้ ไฟล์เสียงยังอยู่","error");
+    $('retryBtn').style.display="block";
+  }finally{
+    evaluating=false; startBtn.disabled=isCalling;
+  }
+}
+
+downloadBtn.addEventListener('click',()=>{
+  const d=currentEvaluationData; if(!d) return;
+  const txt=`=== ผลโค้ช Telesales + ลงทะเบียน ===\n`+
+   `ลูกค้า: ${personas[sessionPersona].name} (${personas[sessionPersona].tag}) ${personas[sessionPersona].level}\n`+
+   `วันที่: ${new Date().toLocaleString('th-TH')}\n\n`+
+   `[จุดแข็ง]\n- ${(d.strengths||[]).join('\n- ')}\n\n[จุดอ่อน]\n- ${(d.improvements||[]).join('\n- ')}\n\n`+
+   `[คำแนะนำการโค้ช]\n- ${(d.coaching||[]).join('\n- ')}\n\n`+
+   `[ผลช่วงลงทะเบียน (ข้อมูลสมมติ)]\n${regText()||'ไม่ได้เข้าสู่ช่วงลงทะเบียน'}\n`;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));
+  a.download=`Coaching_Report_${Date.now()}.txt`; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+});
+
+$('retryBtn').addEventListener('click',()=>{ if(employeeAudioBase64&&!evaluating) evaluateSessionWithAudio(lastMime); });
+startBtn.addEventListener('click',startSession);
+stopBtn.addEventListener('click',stopSession);
+window.addEventListener('beforeunload',()=>{ if(ws) ws.close(); });
+function idleReg(){ renderForm(); }
+switchPersona("dragon"); idleReg();
+</script>
+</body>
+</html>
